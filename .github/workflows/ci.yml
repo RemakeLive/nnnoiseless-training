@@ -1,0 +1,31 @@
+name: Training checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  bridge:
+    name: Bridge crate build and Python syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the nnnoiseless crate as a sibling
+        uses: actions/checkout@v4
+        with:
+          repository: RemakeLive/nnnoiseless
+          path: ../nnnoiseless
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build the bridge binaries against the sibling crate
+        run: cargo build --locked --release --manifest-path bridge/Cargo.toml
+
+      - name: Compile-check the Python pipeline
+        run: python3 -m py_compile training/*.py

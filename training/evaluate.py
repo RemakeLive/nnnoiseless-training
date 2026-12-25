@@ -6,6 +6,8 @@ import subprocess
 
 import numpy as np
 
+from paths import nnnoiseless_bin
+
 CACHE = Path("training/cache")
 
 
@@ -40,7 +42,7 @@ def evaluate(candidate):
         result = {"index": i, "mix": metrics(clean, read(mix))}
         for name, options in (("baseline", []), ("candidate", ["--model", candidate])):
             output = CACHE / f"{i}-{name}.pcm"
-            subprocess.run(["target/release/nnnoiseless", *options, mix, output], check=True)
+            subprocess.run([str(nnnoiseless_bin()), *options, mix, output], check=True)
             result[name] = metrics(clean, read(output))
         scores.append(result)
     means = {name: {key: np.mean([row[name][key] for row in scores])

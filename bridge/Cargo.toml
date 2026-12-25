@@ -1,0 +1,16 @@
+[package]
+name = "nnnoiseless-training-bridge"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "Rust feature/cost bridges between the training pipeline and the nnnoiseless crate"
+
+# Local modular layout: the crate repo sits next to this repo. When the
+# crate is published, drop `path` and keep the version pin.
+[dependencies]
+nnnoiseless = { version = "0.2.0", path = "../../nnnoiseless", default-features = false }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

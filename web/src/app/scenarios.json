@@ -1,6 +1,0 @@
-[
-  {"id":"es-call","lang":"es","language":"Español","voice":"Ximena","engine":"zonos","title":"Videollamada","text":"Perdona por el ruido, estoy trabajando desde casa. ¿Puedes ver mi pantalla?"},
-  {"id":"es-stream","lang":"es-mx","language":"Español (México)","voice":"Regina","engine":"phonon","title":"Streaming","text":"Muchísimas gracias por la suscripción. Ahora sí, vamos a probar si esto funciona."},
-  {"id":"es-game","lang":"es-es","language":"Español (España)","voice":"Iker","engine":"phonon","title":"Gaming","text":"Espera, espera… tengo a dos detrás. Cúbreme mientras recargo."},
-  {"id":"es-street","lang":"es-mx","language":"Español (México)","voice":"Regina","engine":"phonon","title":"En la calle","text":"Acabo de salir del metro. Dame cinco minutos y llego."}
-]

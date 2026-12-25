@@ -1,9 +1,0 @@
-numpy==2.5.5
-onnxruntime==1.32.0
-misaki[zh]==0.9.4
-espeakng-loader==0.2.4
-phonemizer-fork==3.3.2
-fugashi==1.5.2
-unidic-lite==1.0.8
-jaconv==0.5.0
-mojimoji==0.0.13

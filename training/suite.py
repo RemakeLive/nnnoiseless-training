@@ -14,9 +14,10 @@ import torch
 from evaluate import read
 from model import BASE, Model, parity
 from prepare import SAMPLES, SEED, rms, sources
+from paths import training_features_bin
 from waveform import CLI
 
-FEATURES = Path("target/release/examples/training_features")
+FEATURES = training_features_bin()
 FROZEN = Path("training/results/variants/frozen.json")
 SNRS = (-5, 0, 5, 10, 15, 20)
 LEVELS = (120, 1200, 5000)

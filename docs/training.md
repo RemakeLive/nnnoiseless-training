@@ -19,7 +19,7 @@ The Rust runtime expects 42 input features, 22 band gains, and one voice-activit
 
 The noise GRU receives the projection, voice GRU output, and original features. The suppression GRU receives the voice and noise GRU outputs plus the features. The update and reset gates use sigmoid. The candidate hidden state applies the reset gate **before** recurrent multiplication: `c = ReLU(… + (r * h) @ Uc)`; the new state is `z * h + (1 - z) * c`.
 
-[The local PyTorch model](../training/model.py) mirrors [Rust inference](../src/rnn.rs) and exports six-layer NNNM v2 files. Weights and biases use signed 8-bit quantization at scale 1/256 in row-major order, with update, reset, and candidate gates in that order. Fine-tuning simulates quantization in the forward pass with straight-through gradients. Do not substitute PyTorch checkpoints, ONNX files, or current Xiph RNNoise model blobs for a native `.rnn` file. The [modern Xiph model](https://github.com/xiph/rnnoise/blob/main/torch/rnnoise/rnnoise.py) has a different topology and feature layout; its training-scale recommendations are not a requirement for this model.
+[The local PyTorch model](../training/model.py) mirrors [Rust inference](../nnnoiseless/src/rnn.rs) and exports six-layer NNNM v2 files. Weights and biases use signed 8-bit quantization at scale 1/256 in row-major order, with update, reset, and candidate gates in that order. Fine-tuning simulates quantization in the forward pass with straight-through gradients. Do not substitute PyTorch checkpoints, ONNX files, or current Xiph RNNoise model blobs for a native `.rnn` file. The [modern Xiph model](https://github.com/xiph/rnnoise/blob/main/torch/rnnoise/rnnoise.py) has a different topology and feature layout; its training-scale recommendations are not a requirement for this model.
 
 ## Data and redistribution
 
@@ -41,18 +41,19 @@ Run commands from the repository root. The original environment used Python 3.10
 
 ```bash
 sha256sum -c training/results/inputs.sha256
-cargo build --locked --release --bin nnnoiseless --example training_features
+cargo build --locked --release --manifest-path ../nnnoiseless/Cargo.toml --bin nnnoiseless
+cargo build --locked --release --manifest-path bridge/Cargo.toml
 python training/prepare.py --train 1024
 sha256sum -c training/results/cache.sha256
 python training/test_model.py
-python training/model.py src/weights.rnn
+python training/model.py ../nnnoiseless/src/weights.rnn
 ```
 
 Preparation overwrites the feature cache. Its hashes were recorded on AVX2+FMA; SIMD rounding differences on a different CPU may prevent a byte-for-byte match. If hashes differ, report the difference and the hardware path rather than claiming exact reproduction.
 
 - The script splits each source into complete 20-second blocks and shuffles them with seed 1729. It reserves separate groups of 10% (rounded down) for validation and test before generating mixtures. The 1,024 training mixtures reuse source blocks. Each 12-clip holdout uses 12 speech blocks, 12 background blocks, and only three foreground blocks; disjoint samples do not establish disjoint speakers or environments.
 - Each 20-second sequence has 2,000 frames of 480 samples. Mixing includes RMS normalization, two speech pauses with fades, and foreground sound with probability 0.7 at scale 0.2–1.4. Training SNR is uniform from −5 to +20 dB except for 55 clean sequences. Validation and test each use two passes through −5, 0, 5, 10, 15, and 20 dB. The common peak limit is 31,000, and no reverberation is added.
-- [Rust feature extraction](../examples/training_features.rs) applies the same high-pass filter and window to clean speech and mixture. Each row contains 42 mixed-audio features, 22 targets `min(1, sqrt(E_speech / E_mix))`, and one energy-based soft VAD target. Gains with mixed-band energy below 0.01 are masked; when the DSP skips a silent frame, the training loss excludes it and the recurrent state is retained. The VAD target is an energy proxy, not a human annotation.
+- [Rust feature extraction](../bridge/src/bin/training_features.rs) applies the same high-pass filter and window to clean speech and mixture. Each row contains 42 mixed-audio features, 22 targets `min(1, sqrt(E_speech / E_mix))`, and one energy-based soft VAD target. Gains with mixed-band energy below 0.01 are masked; when the DSP skips a silent frame, the training loss excludes it and the recurrent state is retained. The VAD target is an energy proxy, not a human annotation.
 
 ## Reproduce the Tesla T4 fine-tune
 
@@ -84,7 +85,8 @@ set -e
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 sha256sum -c training/results/inputs.sha256
 sha256sum -c training/results/cache.sha256
-cargo build --locked --release --bin nnnoiseless --example training_features
+cargo build --locked --release --manifest-path ../nnnoiseless/Cargo.toml --bin nnnoiseless
+cargo build --locked --release --manifest-path bridge/Cargo.toml
 
 work=$(mktemp -d training/cache/revision.XXXXXX)
 run=$(basename "$work")
@@ -102,7 +104,7 @@ python training/calibrate.py "$work/cal" "$work/scales.jsonl" "$models/$run/step
 model="$work/cal/$run-step-960-1.2.rnn"
 cmp "$model" training/candidate-balanced.rnn
 python training/robustness.py "$work/remix.jsonl" "$model"
-python training/val_loss.py src/weights.rnn "$model"
+python training/val_loss.py ../nnnoiseless/src/weights.rnn "$model"
 python training/diagnose.py training/candidate.rnn "$model" > "$work/bands.json"
 ```
 
@@ -118,12 +120,12 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 audit=$(mktemp -d training/cache/audit.XXXXXX)
 model=training/candidate-balanced.rnn
 sha256sum -c training/results/balance/selected.sha256
-cargo build --locked --release --bin nnnoiseless
+cargo build --locked --release --manifest-path ../nnnoiseless/Cargo.toml --bin nnnoiseless
 cargo fmt --all -- --check
 cargo test --locked --all-targets
 python -m unittest discover -v -s training
 mkdir "$audit/base" "$audit/new"
-NNN_OUTPUT_DIR="$audit/base" python training/model.py src/weights.rnn > "$audit/base.json"
+NNN_OUTPUT_DIR="$audit/base" python training/model.py ../nnnoiseless/src/weights.rnn > "$audit/base.json"
 NNN_OUTPUT_DIR="$audit/new" python training/model.py "$model" > "$audit/new.json"
 python training/audit.py test "$model" "$audit/test.json"
 python training/pause_cost.py "$audit/test.json" > "$audit/pause-cost.json"

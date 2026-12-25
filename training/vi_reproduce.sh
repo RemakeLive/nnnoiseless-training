@@ -54,7 +54,8 @@ cd "$D/repro"
 mkdir -p "$R" "$D/archives"
 sha256sum -c training/results/inputs.sha256
 grep 'cache/train\.' training/results/cache.sha256 | sha256sum -c -
-cargo build --locked --release --bin nnnoiseless --example training_features --example vi_frame_cost
+cargo build --locked --release --manifest-path "${NNNOISELESS_CRATE_DIR:-../nnnoiseless}/Cargo.toml" --bin nnnoiseless
+cargo build --locked --release --manifest-path bridge/Cargo.toml
 "$P" training/vi_data.py "$D/val"
 "$P" training/vi_oracle.py "$D/val"
 "$P" training/vi_oracle.py "$D/val" --raw

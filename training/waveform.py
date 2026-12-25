@@ -10,9 +10,10 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from evaluate import metrics, read
+from paths import nnnoiseless_bin
 from prepare import CACHE, mixture, sources
 
-CLI = Path("target/release/nnnoiseless")
+CLI = nnnoiseless_bin()
 KEYS = ("si_sdr", "snr", "pause_dbfs")
 
 

@@ -8,6 +8,7 @@ import subprocess
 
 import numpy as np
 
+from paths import vi_frame_cost_bin
 from suite import CLI, digest
 from variant_cost import benchmark
 from vi_external import ESC, LIBRI, METADATA, prepare
@@ -16,7 +17,7 @@ from vi_select import RUNS
 
 LOCK = ROOT/"frozen.json"
 MODELS = {**BASES, **{name: Path(f"training/candidate-{name}.rnn") for name in RUNS}}
-FRAME = Path("target/release/examples/vi_frame_cost")
+FRAME = vi_frame_cost_bin()
 REPO = Path(os.environ.get("VI_REPO", "../voice-isolator"))
 VENV = REPO/".venv/bin/python"
 VAL = [ROOT/f"val-{n}.jsonl" for n in ("base", *VI, "raw", "candidates")]

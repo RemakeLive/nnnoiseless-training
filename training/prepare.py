@@ -1,4 +1,4 @@
-"""Run from the repository root after building the training_features example."""
+"""Run from the repository root after building the bridge crate (bridge/)."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
@@ -6,6 +6,8 @@ from pathlib import Path
 import subprocess
 
 import numpy as np
+
+from paths import training_features_bin
 
 ROOT = Path("training")
 CACHE = ROOT / "cache"
@@ -68,7 +70,7 @@ def prepare(split, count, inputs, workers):
         if split == "test":
             for c, label in enumerate(("clean", "mix")):
                 pair[:, c].tofile(CACHE / f"{i}-{label}.pcm")
-        result = subprocess.run(["target/release/examples/training_features"],
+        result = subprocess.run([str(training_features_bin())],
                                 input=pair.tobytes(), stdout=subprocess.PIPE, check=True)
         rows = np.frombuffer(result.stdout, "<f4").reshape(2000, 65)
         if not np.isfinite(rows).all():

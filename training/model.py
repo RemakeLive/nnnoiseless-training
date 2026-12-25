@@ -174,8 +174,10 @@ def parity(path, split, rows, folder, output):
     import sys
 
     model = Model(path)
+    from paths import nnnoiseless_crate_dir
     subprocess.run(["cargo", "test", "--locked", "--release", "--lib", "predict_cache",
-                    "--", "--ignored"], env=dict(os.environ, NNN_MODEL=str(path),
+                    "--", "--ignored"], cwd=str(nnnoiseless_crate_dir()),
+                    env=dict(os.environ, NNN_MODEL=str(path),
                     NNN_SPLIT=split, NNN_CACHE_DIR=str(folder), NNN_OUTPUT_DIR=str(output)),
                     stdout=sys.stderr, check=True)
     rows = torch.tensor(rows).transpose(0, 1).contiguous()
