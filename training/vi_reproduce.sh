@@ -8,9 +8,9 @@ V="$VI_REPO/.venv/bin/python"
 D=$(mktemp -d)
 echo "Scratch $D"
 # The repro tree below is an isolated copy; point the Python pipeline and
-# cargo at the sibling crate repo with an absolute path captured now,
+# cargo at the pinned crate repo with an absolute path captured now,
 # before cd-ing into the scratch tree.
-export NNNOISELESS_CRATE_DIR="${NNNOISELESS_CRATE_DIR:-$PWD/../nnnoiseless}"
+export NNNOISELESS_CRATE_DIR="${NNNOISELESS_CRATE_DIR:-$("$P" -c 'from training.paths import nnnoiseless_crate_dir; print(nnnoiseless_crate_dir())')}"
 R=training/results/vi
 export PYTHONPATH=training
 

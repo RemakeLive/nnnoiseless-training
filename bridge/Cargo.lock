@@ -11,6 +11,7 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 [[package]]
 name = "nnnoiseless"
 version = "0.2.0"
+source = "git+https://github.com/RemakeLive/nnnoiseless.git?rev=20d949d6ea34a265ed72dc2f0b03970623849e4b#20d949d6ea34a265ed72dc2f0b03970623849e4b"
 dependencies = [
  "realfft",
 ]

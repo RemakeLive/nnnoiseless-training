@@ -6,10 +6,8 @@ license = "Apache-2.0"
 publish = false
 description = "Rust feature/cost bridges between the training pipeline and the nnnoiseless crate"
 
-# Local modular layout: the crate repo sits next to this repo. When the
-# crate is published, drop `path` and keep the version pin.
 [dependencies]
-nnnoiseless = { version = "0.2.0", path = "../../nnnoiseless", default-features = false }
+nnnoiseless = { version = "0.2.0", git = "https://github.com/RemakeLive/nnnoiseless.git", rev = "20d949d6ea34a265ed72dc2f0b03970623849e4b", default-features = false }
 
 [profile.release]
 lto = "thin"

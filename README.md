@@ -1,17 +1,15 @@
 # nnnoiseless-training
 
 Python training and evaluation pipeline for the native RNNoise-style
-models in the sibling `nnnoiseless` crate. Split out of the former
+models in the `nnnoiseless` crate. Split out of the former
 monorepo; see [docs/training.md](docs/training.md) for the full guide.
 
 ## Layout prerequisites
 
-This repo expects the `nnnoiseless` crate repo next to it as
-`../nnnoiseless` (override with `NNNOISELESS_CRATE_DIR`). Build the two
-Rust pieces once:
+Cargo fetches the pinned Git revision. Build both Rust components:
 
 ```sh
-cargo build --locked --release --manifest-path ../nnnoiseless/Cargo.toml --bin nnnoiseless
+cargo build --locked --release --manifest-path "$(python3 -c 'from training.paths import nnnoiseless_crate_dir; print(nnnoiseless_crate_dir())')/Cargo.toml" --bin nnnoiseless
 cargo build --locked --release --manifest-path bridge/Cargo.toml
 ```
 
@@ -41,4 +39,4 @@ license yet — see the crate's model catalog license map.
 Training code is Apache-2.0 (see `LICENSE`, identical to
 `training/LICENSE`); retain the root `NOTICE` for credit. This does not
 license the weights produced. The upstream crate's BSD-3-Clause text
-(`COPYING`) lives in the sibling `nnnoiseless` repo.
+(`COPYING`) lives in the `nnnoiseless` repo.
