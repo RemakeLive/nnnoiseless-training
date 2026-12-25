@@ -2,24 +2,28 @@
 
 Resolution order per binary: environment variable, then the modular
 layout (bridge crate in this repo, nnnoiseless crate in the sibling
-`../nnnoiseless` repo), then the old monorepo `target/release/...` path.
+`nnnoiseless` repo), then the old monorepo `target/release/...` path.
+Defaults are anchored at this file's repo root, so callers may run from
+any working directory.
 """
 import os
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
+
 
 def training_features_bin():
     return Path(os.environ.get(
-        "NNNOISELESS_TRAINING_FEATURES", "bridge/target/release/training_features"))
+        "NNNOISELESS_TRAINING_FEATURES", ROOT / "bridge/target/release/training_features"))
 
 
 def vi_frame_cost_bin():
     return Path(os.environ.get(
-        "NNNOISELESS_VI_FRAME_COST", "bridge/target/release/vi_frame_cost"))
+        "NNNOISELESS_VI_FRAME_COST", ROOT / "bridge/target/release/vi_frame_cost"))
 
 
 def nnnoiseless_crate_dir():
-    return Path(os.environ.get("NNNOISELESS_CRATE_DIR", "../nnnoiseless"))
+    return Path(os.environ.get("NNNOISELESS_CRATE_DIR", ROOT.parent / "nnnoiseless"))
 
 
 def nnnoiseless_bin():
