@@ -12,14 +12,20 @@ jobs:
   bridge:
     name: Bridge crate build and Python syntax
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nnnoiseless-training
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: nnnoiseless-training
 
       - name: Check out the nnnoiseless crate as a sibling
         uses: actions/checkout@v4
         with:
           repository: RemakeLive/nnnoiseless
-          path: ../nnnoiseless
+          path: nnnoiseless
+          ref: bad86fadca64a56f58fc7e477eef49d81b0eee63
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
