@@ -1,8 +1,8 @@
 # Training native RNNoise models
 
-[Documentation index](README.md)
+[Repository README](../README.md)
 
-Use this guide to reproduce the original Tesla T4 fine-tune or the subsequent CPU-trained balanced candidate. See [model results](model-results.md) for the measurements, model hashes, and limitations. These candidates are optional. Training does not replace the built-in weights or change the inference API.
+Use this guide to reproduce the original Tesla T4 fine-tune or the subsequent CPU-trained balanced candidate. See [model results](../../nnnoiseless-apps/docs/model-results.md) for the measurements, model hashes, and limitations. These candidates are optional. Training does not replace the built-in weights or change the inference API.
 
 ## Model compatibility
 
@@ -19,7 +19,7 @@ The Rust runtime expects 42 input features, 22 band gains, and one voice-activit
 
 The noise GRU receives the projection, voice GRU output, and original features. The suppression GRU receives the voice and noise GRU outputs plus the features. The update and reset gates use sigmoid. The candidate hidden state applies the reset gate **before** recurrent multiplication: `c = ReLU(… + (r * h) @ Uc)`; the new state is `z * h + (1 - z) * c`.
 
-[The local PyTorch model](../training/model.py) mirrors [Rust inference](../nnnoiseless/src/rnn.rs) and exports six-layer NNNM v2 files. Weights and biases use signed 8-bit quantization at scale 1/256 in row-major order, with update, reset, and candidate gates in that order. Fine-tuning simulates quantization in the forward pass with straight-through gradients. Do not substitute PyTorch checkpoints, ONNX files, or current Xiph RNNoise model blobs for a native `.rnn` file. The [modern Xiph model](https://github.com/xiph/rnnoise/blob/main/torch/rnnoise/rnnoise.py) has a different topology and feature layout; its training-scale recommendations are not a requirement for this model.
+[The local PyTorch model](../training/model.py) mirrors [Rust inference](../../nnnoiseless/src/rnn.rs) and exports six-layer NNNM v2 files. Weights and biases use signed 8-bit quantization at scale 1/256 in row-major order, with update, reset, and candidate gates in that order. Fine-tuning simulates quantization in the forward pass with straight-through gradients. Do not substitute PyTorch checkpoints, ONNX files, or current Xiph RNNoise model blobs for a native `.rnn` file. The [modern Xiph model](https://github.com/xiph/rnnoise/blob/main/torch/rnnoise/rnnoise.py) has a different topology and feature layout; its training-scale recommendations are not a requirement for this model.
 
 ## Data and redistribution
 
@@ -33,7 +33,7 @@ The original runs used three file-range subsets from [Xiph's RNNoise data](https
 
 The [input SHA-256 manifest](../training/results/inputs.sha256) identifies the exact bytes. The download offsets, source versions, and speaker and session identifiers were not recorded. Without the original inputs, this is a reproduction recipe, not a self-contained public dataset.
 
-The crate uses [BSD-3-Clause](../COPYING). The [pinned Xiph recipe](https://github.com/xiph/rnnoise/tree/70f1d256acd4b34a572f999a05c87bf00b67730d) and [upstream source catalog](https://github.com/xiph/rnnoise/blob/70f1d256acd4b34a572f999a05c87bf00b67730d/datasets.txt) document general provenance, but do not identify the license of each exact input range or establish permission to redistribute these candidate weights. Verify source-level terms and document the resulting model's redistribution rights before distributing it as a release asset. The existence of checkpoint files in Git is not proof of redistribution rights. Source audio, generated PCM, feature caches, and optimizer checkpoints stay outside Git.
+The crate uses [BSD-3-Clause](../../nnnoiseless/COPYING). The [pinned Xiph recipe](https://github.com/xiph/rnnoise/tree/70f1d256acd4b34a572f999a05c87bf00b67730d) and [upstream source catalog](https://github.com/xiph/rnnoise/blob/70f1d256acd4b34a572f999a05c87bf00b67730d/datasets.txt) document general provenance, but do not identify the license of each exact input range or establish permission to redistribute these candidate weights. Verify source-level terms and document the resulting model's redistribution rights before distributing it as a release asset. The existence of checkpoint files in Git is not proof of redistribution rights. Source audio, generated PCM, feature caches, and optimizer checkpoints stay outside Git.
 
 ## Prepare the original cache
 
@@ -66,7 +66,7 @@ python training/export.py training/checkpoints/t4-repeat training/cache/repeat.r
 cmp training/cache/repeat.rnn training/checkpoints/t4-repeat/best.rnn
 python training/model.py training/cache/repeat.rnn
 python training/evaluate.py training/cache/repeat.rnn
-cargo test --locked --all-targets
+cargo test --locked --all-targets --manifest-path ../nnnoiseless/Cargo.toml
 ```
 
 Use fresh run names so existing checkpoints are not overwritten. The original selection was step 7,040, the minimum quantized CPU validation loss, without using test metrics. The commands that compare predictions and evaluate audio also run on CPU. To inspect the already frozen T4 candidate, run `model.py` and `evaluate.py` with `training/candidate.rnn` after preparing the cache.
@@ -121,8 +121,8 @@ audit=$(mktemp -d training/cache/audit.XXXXXX)
 model=training/candidate-balanced.rnn
 sha256sum -c training/results/balance/selected.sha256
 cargo build --locked --release --manifest-path ../nnnoiseless/Cargo.toml --bin nnnoiseless
-cargo fmt --all -- --check
-cargo test --locked --all-targets
+cargo fmt --manifest-path ../nnnoiseless/Cargo.toml --all -- --check
+cargo test --locked --all-targets --manifest-path ../nnnoiseless/Cargo.toml
 python -m unittest discover -v -s training
 mkdir "$audit/base" "$audit/new"
 NNN_OUTPUT_DIR="$audit/base" python training/model.py ../nnnoiseless/src/weights.rnn > "$audit/base.json"

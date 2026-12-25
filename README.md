@@ -38,5 +38,7 @@ license yet — see the crate's model catalog license map.
 
 ## Licensing
 
-Training code is Apache-2.0 (see `training/LICENSE`); retain the root
-`NOTICE` for credit. This does not license the weights produced.
+Training code is Apache-2.0 (see `LICENSE`, identical to
+`training/LICENSE`); retain the root `NOTICE` for credit. This does not
+license the weights produced. The upstream crate's BSD-3-Clause text
+(`COPYING`) lives in the sibling `nnnoiseless` repo.

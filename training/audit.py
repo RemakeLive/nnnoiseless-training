@@ -10,10 +10,11 @@ import time
 
 import numpy as np
 
+from paths import default_model
 from prepare import CACHE
 from waveform import CLI, compare, manifest, score, validation
 
-BASE = Path("src/weights.rnn")
+BASE = default_model()
 
 
 def test(candidate):

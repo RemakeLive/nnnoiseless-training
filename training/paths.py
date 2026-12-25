@@ -26,6 +26,11 @@ def nnnoiseless_crate_dir():
     return Path(os.environ.get("NNNOISELESS_CRATE_DIR", ROOT.parent / "nnnoiseless"))
 
 
+def default_model():
+    """The crate's built-in weights (formerly `src/weights.rnn` in the monorepo)."""
+    return nnnoiseless_crate_dir() / "src" / "weights.rnn"
+
+
 def nnnoiseless_bin():
     override = os.environ.get("NNNOISELESS_BIN")
     if override:
@@ -33,4 +38,4 @@ def nnnoiseless_bin():
     sibling = nnnoiseless_crate_dir() / "target/release/nnnoiseless"
     if sibling.exists():
         return sibling
-    return Path("target/release/nnnoiseless")
+    return ROOT / "target/release/nnnoiseless"

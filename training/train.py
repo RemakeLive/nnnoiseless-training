@@ -9,6 +9,7 @@ import numpy as np
 import torch
 
 from model import Model, cache, loss, predict
+from paths import default_model
 
 SEED = 1729
 CHUNK = 50
@@ -133,6 +134,6 @@ if __name__ == "__main__":
     parser.add_argument("--batch", type=int, default=64)
     parser.add_argument("--lr", type=float, default=0.00015)
     init = parser.add_mutually_exclusive_group()
-    init.add_argument("--initial", default="src/weights.rnn")
+    init.add_argument("--initial", default=str(default_model()))
     init.add_argument("--widths", nargs=4, type=int, metavar=("DENSE", "VAD", "NOISE", "DENOISE"))
     train(parser.parse_args())

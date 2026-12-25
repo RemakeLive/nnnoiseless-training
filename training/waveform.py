@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from evaluate import metrics, read
-from paths import nnnoiseless_bin
+from paths import default_model, nnnoiseless_bin
 from prepare import CACHE, mixture, sources
 
 CLI = nnnoiseless_bin()
@@ -67,8 +67,9 @@ def sweep(paths, output):
             if path is None:
                 base = rows
             summary = compare(base, rows)
-            name = str(path or "src/weights.rnn")
-            record = dict(path=name, sha256=hashlib.sha256(Path(name).read_bytes()).hexdigest(),
+            actual = path or default_model()
+            name = str(actual)
+            record = dict(path=name, sha256=hashlib.sha256(Path(actual).read_bytes()).hexdigest(),
                           summary=summary, scores=rows)
             print(json.dumps(record, allow_nan=False), file=log, flush=True)
             print(Path(name).stem, *[f"{s['mean_change']:+.3f}/{s['median_change']:+.3f}"

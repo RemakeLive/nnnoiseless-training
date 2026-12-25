@@ -8,6 +8,7 @@ import torch
 
 from balance import smooth
 from model import Model, cache, predict
+from paths import default_model
 from prepare import mixture, sources
 from spectral import quadratic
 from waveform import manifest
@@ -46,4 +47,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("models", nargs="+", type=Path)
     torch.set_num_threads(1)
-    diagnose([Path("src/weights.rnn"), *parser.parse_args().models])
+    diagnose([default_model(), *parser.parse_args().models])

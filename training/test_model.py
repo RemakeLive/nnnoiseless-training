@@ -6,6 +6,7 @@ import unittest
 import torch
 
 from calibrate import calibrate
+from paths import default_model
 from model import Model, loss, predict
 
 
@@ -48,7 +49,8 @@ class TrainingTests(unittest.TestCase):
     def test_existing_bytes(self):
         with tempfile.TemporaryDirectory() as tmp:
             copy = Path(tmp) / "copy.rnn"
-            for source in [Path("src/weights.rnn"), *Path("training").glob("*.rnn")]:
+            for source in [default_model(), *Path("training").glob("*.rnn")]:
+                source = Path(source)
                 model = Model(source)
                 model.export(copy, legacy=source.name == "weights.rnn")
                 self.assertEqual(copy.read_bytes(), source.read_bytes())

@@ -7,6 +7,10 @@ P=${PYTHON_RN:-/home/ubuntu/nnnoiseless-train-venv/bin/python}
 V="$VI_REPO/.venv/bin/python"
 D=$(mktemp -d)
 echo "Scratch $D"
+# The repro tree below is an isolated copy; point the Python pipeline and
+# cargo at the sibling crate repo with an absolute path captured now,
+# before cd-ing into the scratch tree.
+export NNNOISELESS_CRATE_DIR="${NNNOISELESS_CRATE_DIR:-$PWD/../nnnoiseless}"
 R=training/results/vi
 export PYTHONPATH=training
 
@@ -54,7 +58,7 @@ cd "$D/repro"
 mkdir -p "$R" "$D/archives"
 sha256sum -c training/results/inputs.sha256
 grep 'cache/train\.' training/results/cache.sha256 | sha256sum -c -
-cargo build --locked --release --manifest-path "${NNNOISELESS_CRATE_DIR:-../nnnoiseless}/Cargo.toml" --bin nnnoiseless
+cargo build --locked --release --manifest-path "$NNNOISELESS_CRATE_DIR/Cargo.toml" --bin nnnoiseless
 cargo build --locked --release --manifest-path bridge/Cargo.toml
 "$P" training/vi_data.py "$D/val"
 "$P" training/vi_oracle.py "$D/val"

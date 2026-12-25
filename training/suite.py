@@ -14,7 +14,7 @@ import torch
 from evaluate import read
 from model import BASE, Model, parity
 from prepare import SAMPLES, SEED, rms, sources
-from paths import training_features_bin
+from paths import default_model, training_features_bin
 from waveform import CLI
 
 FEATURES = training_features_bin()
@@ -168,8 +168,11 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.split == "test":
         frozen = json.loads(FROZEN.read_text())
-        models = [Path(p) for p in frozen["models"]]
-        if args.models or models[0] != BASE or any(digest(p) != frozen["models"][str(p)] for p in models):
+        # Frozen manifest keys are monorepo-era paths; resolve the default
+        # model into the sibling crate without altering the recorded evidence.
+        raw = list(frozen["models"])
+        models = [default_model() if p == "src/weights.rnn" else Path(p) for p in raw]
+        if args.models or models[0] != BASE or any(digest(p) != frozen["models"][r] for p, r in zip(models, raw)):
             parser.error("Test requires the exact frozen models, without overrides")
     else:
         models = [BASE, *args.models]

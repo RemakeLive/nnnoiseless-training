@@ -6,7 +6,9 @@ import numpy as np
 import torch
 from torch import nn
 
-BASE = Path("src/weights.rnn")
+from paths import default_model
+
+BASE = default_model()
 HEADER = struct.pack("<4sHH", b"NNNM", 2, 6)
 V2_LAYER = struct.Struct("<BBII")
 KINDS = (0, 1, 1, 1, 0, 0)
@@ -177,8 +179,9 @@ def parity(path, split, rows, folder, output):
     from paths import nnnoiseless_crate_dir
     subprocess.run(["cargo", "test", "--locked", "--release", "--lib", "predict_cache",
                     "--", "--ignored"], cwd=str(nnnoiseless_crate_dir()),
-                    env=dict(os.environ, NNN_MODEL=str(path),
-                    NNN_SPLIT=split, NNN_CACHE_DIR=str(folder), NNN_OUTPUT_DIR=str(output)),
+                    env=dict(os.environ, NNN_MODEL=str(Path(path).resolve()),
+                    NNN_SPLIT=split, NNN_CACHE_DIR=str(Path(folder).resolve()),
+                    NNN_OUTPUT_DIR=str(Path(output).resolve())),
                     stdout=sys.stderr, check=True)
     rows = torch.tensor(rows).transpose(0, 1).contiguous()
     pred = predict(model, rows)

@@ -39,7 +39,7 @@ if __name__ == "__main__":
             if path is None:
                 base = rows
             summary = compare(base, rows)
-            print(json.dumps(dict(path=str(path or "src/weights.rnn"), summary=summary,
+            print(json.dumps(dict(path=str(path or "nnnoiseless/src/weights.rnn"), summary=summary,
                                   scores=rows), allow_nan=False), file=log, flush=True)
             print(path, *[f"{s['mean_change']:+.3f}/{s['median_change']:+.3f}"
                   f" {s['wins']}W {s['worst_gain']:+.3f}" for s in summary.values()], flush=True)
